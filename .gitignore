@@ -1,7 +1,43 @@
+# =============================================================================
+# Jardín de mi Flor — .gitignore
+# =============================================================================
+
+# Dependencias de Node.js
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Artefactos de compilación (Vite)
 dist/
-.DS_Store
+dist-ssr/
+*.local
+
+# Entorno y caché de Python / pipelines locales de IA y audio
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .venv/
+venv/
+*.egg-info/
+.pytest_cache/
+*.wav
+
+# Variables de entorno y secretos (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Editores e IDEs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
 *.log
