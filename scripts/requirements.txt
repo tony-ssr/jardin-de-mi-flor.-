@@ -1,7 +1,17 @@
+# ---------------------------------------------------------------------------
+# Jardín de mi Flor — Dependencias de los pipelines locales (Python 3.10+)
+# ---------------------------------------------------------------------------
+
+# 1. Pipeline de segmentación y morfología del retrato (scripts/prepare_portrait.py)
 rembg[cpu]
 onnxruntime
 mediapipe
 opencv-python-headless
+pillow
+
+# 2. Síntesis numérica compartida (profundidad + composición musical)
 numpy
 scipy
-pillow
+
+# 3. Codificación MP3 del soundtrack original (scripts/compose_music.py)
+lameenc
