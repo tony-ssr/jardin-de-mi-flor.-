@@ -1,3 +1,11 @@
+/**
+ * @fileoverview Muestreo por importancia (Importance Sampling) del retrato.
+ * Combina alfa, magnitud de bordes Sobel y las regiones morfológicas de
+ * `face-regions.json` para concentrar mayor detalle y menor tamaño de pétalo
+ * en ojos, cejas, nariz, labios y dije de cristal, ordenando de atrás hacia
+ * adelante para mezcla alfa sin artefactos.
+ */
+
 import * as THREE from 'three';
 import {
   ASSETS,

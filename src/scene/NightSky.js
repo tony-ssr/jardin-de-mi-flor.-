@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Bóveda celeste nocturna con gradiente estelar, campo de
+ * estrellas titilantes asincrónicas, luna llena con mares lunares procedurales
+ * y corona atmosférica aditiva.
+ */
+
 import * as THREE from 'three';
 import { PALETTE, SCENE_LAYOUT } from '../config.js';
 import { createGlowTexture } from '../utils/textures.js';

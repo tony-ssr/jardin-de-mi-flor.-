@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Retrato volumétrico vivo ensamblado con pétalos en WebGL.
+ * Administra las texturas open/closed, el vórtice en doble hélice, el parpadeo
+ * natural, la onda de resplandor ocular y la repulsión elástica con cursor,
+ * tacto o giroscopio.
+ */
+
 import * as THREE from 'three';
 import { SCENE_LAYOUT } from '../config.js';
 import { createPetalTexture, createTouchTexture } from '../utils/textures.js';

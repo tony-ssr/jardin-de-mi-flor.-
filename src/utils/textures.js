@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Generadores procedurales de texturas Canvas2D: silueta suave
+ * de pétalo de rosa, resplandor gaussiano y textura de estela táctil
+ * interactiva (inspirada en Bruno Imbrizi).
+ */
+
 import * as THREE from 'three';
 
 /**

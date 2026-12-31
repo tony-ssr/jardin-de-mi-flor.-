@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Enjambre de mariposas 3D biplanares con aleteo en vertex shader
+ * y sistema de luciérnagas doradas. Transita por 4 fases (`meadow`, `takeoff`,
+ * `vortex` y `frame`) respetando siempre una zona de exclusión alrededor del
+ * rostro de María Alejandra.
+ */
+
 import * as THREE from 'three';
 import { PALETTE, SCENE_LAYOUT, sampleHeartSurface } from '../config.js';
 import { createGlowTexture } from '../utils/textures.js';
@@ -174,7 +181,7 @@ export class ButterflySwarm {
 
       this.agents.push({
         baseX: origin.x,
-        baseY: origin.y + 0.55 + rand() * 1.4,
+        baseY: origin.y + 1.35 + rand() * 1.45,
         baseZ: origin.z,
         orbitAngle,
         orbitDir,

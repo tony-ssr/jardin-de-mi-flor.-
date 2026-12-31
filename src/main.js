@@ -1,3 +1,14 @@
+/**
+ * @fileoverview Orquestador principal de Jardín de mi Flor (v2).
+ *
+ * Coordina los módulos 3D (`HeartGarden`, `Hummingbird`, `ButterflySwarm`,
+ * `NightSky`, `FallingPetals` y `PetalPortrait`), la línea de tiempo GSAP
+ * en 5 etapas sincronizada con `public/assets/musica.mp3`, los subtítulos del
+ * recorrido por Lirios / Tulipanes / Rosas, la carta de amor de Antony Salcedo
+ * ("tu colibrí") para María Alejandra ("mi Florcita hermosa"), el parpadeo
+ * natural, la interactividad táctil y el panel `?debug=true`.
+ */
+
 import './styles/main.css';
 import * as THREE from 'three';
 import gsap from 'gsap';
@@ -6,23 +17,39 @@ import {
   COUNTS,
   SCENE_LAYOUT,
   TIMINGS,
+  TOUR_CAPTIONS,
   detectMobile
 } from './config.js';
 import { createScene } from './scene/createScene.js';
 import { HeartGarden } from './scene/HeartGarden.js';
 import { NightSky } from './scene/NightSky.js';
 import { ButterflySwarm } from './scene/ButterflySwarm.js';
+import { Hummingbird } from './scene/Hummingbird.js';
+import { FallingPetals } from './scene/FallingPetals.js';
 import { PetalPortrait } from './scene/PetalPortrait.js';
 import { AudioManager } from './utils/audioManager.js';
 
 const isMobile = detectMobile();
 const counts = isMobile ? COUNTS.mobile : COUNTS.desktop;
 
+// Referencias DOM
 const canvas = document.getElementById('scene-canvas');
 const welcomeScreen = document.getElementById('welcome-screen');
+const welcomeEyebrow = document.getElementById('welcome-eyebrow');
+const welcomeTitle = document.getElementById('welcome-title');
+const welcomeSubtitle = document.getElementById('welcome-subtitle');
 const enterBtn = document.getElementById('enter-btn');
+const enterBtnLabel = enterBtn.querySelector('.enter-btn-label');
 const loadingHint = document.getElementById('loading-hint');
+
+const tourCaption = document.getElementById('tour-caption');
+const tourCaptionLabel = document.getElementById('tour-caption-label');
+const tourCaptionVerse = document.getElementById('tour-caption-verse');
+
 const epilogue = document.getElementById('epilogue');
+const epilogueQuote = document.getElementById('epilogue-quote');
+const epilogueSignature = document.getElementById('epilogue-signature');
+
 const hudControls = document.getElementById('hud-controls');
 const btnReplay = document.getElementById('btn-replay');
 const btnAudio = document.getElementById('btn-audio');
@@ -32,24 +59,42 @@ const btnLetter = document.getElementById('btn-letter');
 const letterModal = document.getElementById('letter-modal');
 const letterBackdrop = document.getElementById('letter-backdrop');
 const btnCloseLetter = document.getElementById('btn-close-letter');
+const letterEyebrow = document.getElementById('letter-eyebrow');
+const letterTitle = document.getElementById('letter-title');
 const letterBody = document.getElementById('letter-body');
 const letterSignature = document.getElementById('letter-signature');
 
-// Hydrate dedication modal text from config.js
+// Hidratar todos los textos desde `src/config.js`
+welcomeEyebrow.textContent = COPY.welcomeEyebrow;
+welcomeTitle.textContent = COPY.welcomeTitle;
+welcomeSubtitle.textContent = COPY.welcomeSubtitle;
+enterBtnLabel.textContent = COPY.enterButton;
+epilogueQuote.textContent = COPY.epilogueQuote;
+epilogueSignature.textContent = COPY.epilogueSignature;
+letterEyebrow.textContent = COPY.letterEyebrow;
+letterTitle.textContent = COPY.letterTitle;
 letterBody.innerHTML = COPY.letterParagraphs.map((p) => `<p>${p}</p>`).join('');
 letterSignature.textContent = COPY.letterSignature;
 
-// Core 3D world
+// Inicialización del mundo 3D y audio
 const env = createScene(canvas, isMobile);
 const nightSky = new NightSky(counts.stars);
-const heartGarden = new HeartGarden(counts.flowers);
+const heartGarden = new HeartGarden({
+  roses: counts.roses,
+  tulips: counts.tulips,
+  lilies: counts.lilies
+});
 const butterflySwarm = new ButterflySwarm(counts.butterflies, counts.fireflies);
+const hummingbird = new Hummingbird();
+const fallingPetals = new FallingPetals(counts.fallingPetals);
 const petalPortrait = new PetalPortrait(counts.portraitPetals, isMobile);
 const audioManager = new AudioManager();
 
 env.scene.add(nightSky.group);
 env.scene.add(heartGarden.group);
+env.scene.add(fallingPetals.group);
 env.scene.add(butterflySwarm.group);
+env.scene.add(hummingbird.group);
 env.scene.add(petalPortrait.group);
 
 const initialDpr = env.getPixelRatio();
@@ -57,33 +102,32 @@ nightSky.setPixelRatio(initialDpr);
 butterflySwarm.setPixelRatio(initialDpr);
 petalPortrait.setPixelRatio(initialDpr);
 
-// Camera rig animated smoothly by GSAP timeline
+// Rig de cámara híbrido (orbital en vista aérea -> cartesiano en recorrido y retrato)
 const camRig = {
   orbitAngle: 0,
-  orbitRadius: 19,
-  camY: 25,
+  orbitRadius: 21.5,
+  camY: 27.0,
   lookX: 0,
-  lookY: 0,
-  lookZ: -1.0,
+  lookY: 0.2,
+  lookZ: -0.6,
   useDirectPos: 0,
   directX: 0,
-  directY: 14.5,
-  directZ: 13.5
+  directY: 2.3,
+  directZ: 15.0
 };
 
+/** Calcula la distancia Z óptima del retrato para escritorio y móvil vertical. */
 function getPortraitCameraZ() {
   const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-  // Ensure the full portrait width/height breathes cleanly on narrow portrait screens
-  if (aspect < 0.62) return 15.8;
-  if (aspect < 0.9) return 14.5;
-  return 13.2;
+  if (aspect < 0.62) return 16.0;
+  if (aspect < 0.9) return 14.8;
+  return 13.4;
 }
 
 const camDirectVec = new THREE.Vector3();
 const camOrbitVec = new THREE.Vector3();
 
 function applyCameraRig() {
-  // Cylindrical spiral descent coordinates (Act 1)
   camOrbitVec.set(
     Math.sin(camRig.orbitAngle) * camRig.orbitRadius,
     camRig.camY,
@@ -95,18 +139,48 @@ function applyCameraRig() {
   env.camera.lookAt(camRig.lookX, camRig.lookY, camRig.lookZ);
 }
 
-// Experience state
+// Estado global de reproducción e interactividad
 const state = {
   phase: 'welcome', // 'welcome' | 'playing' | 'interactive'
   started: false,
   eyeChimePlayed: false,
   blinking: false,
-  nextBlinkTimer: 0
+  nextBlinkTimer: 0,
+  activeCaptionId: null
 };
 
 function setEpilogueVisible(visible) {
   epilogue.classList.toggle('is-visible', visible);
   hudControls.classList.toggle('is-visible', visible);
+}
+
+/** Muestra el subtítulo poético correspondiente al claro botánico actual. */
+function updateTourCaption(timelineSec) {
+  if (!state.started) {
+    if (state.activeCaptionId !== null) {
+      state.activeCaptionId = null;
+      tourCaption.classList.remove('is-visible');
+    }
+    return;
+  }
+
+  const found = TOUR_CAPTIONS.find(
+    (c) => timelineSec >= c.start && timelineSec <= c.end
+  );
+  if (!found) {
+    if (state.activeCaptionId !== null) {
+      state.activeCaptionId = null;
+      tourCaption.classList.remove('is-visible');
+    }
+    return;
+  }
+
+  if (state.activeCaptionId !== found.id) {
+    state.activeCaptionId = found.id;
+    tourCaptionLabel.textContent = found.label;
+    tourCaptionVerse.textContent = found.verse;
+    tourCaption.classList.add('is-visible');
+  }
 }
 
 function scheduleNextBlink() {
@@ -135,27 +209,30 @@ function triggerNaturalBlink() {
   });
 }
 
-// Build Master GSAP Timeline (0.0s -> 18.0s)
+// =========================================================================
+// Línea de tiempo maestra GSAP (0.0s -> 28.5s) sincronizada con la música
+// =========================================================================
 const masterTimeline = gsap.timeline({ paused: true });
 
 function buildMasterTimeline() {
   masterTimeline.clear();
 
   const [pcx, pcy, pcz] = SCENE_LAYOUT.portraitCenter;
+  const { groves, moonPosition } = SCENE_LAYOUT;
+  const [mx, my, mz] = moonPosition;
   const portraitCamZ = getPortraitCameraZ();
-  const [mx, my, mz] = SCENE_LAYOUT.moonPosition;
 
-  // Reset baseline state
+  // Estado inicial limpio
   camRig.orbitAngle = 0;
-  camRig.orbitRadius = 17.5;
-  camRig.camY = 25.0;
+  camRig.orbitRadius = 21.5;
+  camRig.camY = 26.5;
   camRig.lookX = 0;
-  camRig.lookY = 0;
-  camRig.lookZ = -1.0;
+  camRig.lookY = 0.2;
+  camRig.lookZ = -0.6;
   camRig.useDirectPos = 0;
-  camRig.directX = 0;
-  camRig.directY = 2.4;
-  camRig.directZ = 14.2;
+  camRig.directX = -6.8;
+  camRig.directY = 2.3;
+  camRig.directZ = 4.4;
 
   heartGarden.uniforms.uIntroBloom.value = 0.0;
   heartGarden.uniforms.uBloomProgress.value = 0.0;
@@ -166,6 +243,8 @@ function buildMasterTimeline() {
   nightSky.moonUniforms.uMoonDim.value = 1.0;
   butterflySwarm.state.flightPhase = 0;
   butterflySwarm.state.riseProgress = 0;
+  hummingbird.state.stage = 0;
+  fallingPetals.uniforms.uOpacity.value = 0.0;
 
   petalPortrait.uniforms.uVortexProgress.value = 0;
   petalPortrait.uniforms.uSettleAmount.value = 0;
@@ -174,15 +253,17 @@ function buildMasterTimeline() {
   petalPortrait.uniforms.uEyeOpen.value = 0;
   petalPortrait.uniforms.uEyeGlowWave.value = 0;
 
-  // ===== ACT 1 (0.0s – 6.2s): Spiral Descent & Blooming Heart Garden =====
+  // ===== ETAPA 1 (0.0s – 4.2s): Despertar aéreo del Corazón de Flores =====
+  camRig.orbitAngle = -0.32;
   masterTimeline.to(
     camRig,
     {
-      orbitAngle: Math.PI * 2, // turns: 1 full graceful spiral
-      orbitRadius: 12.8,
-      camY: 1.8,
-      lookY: 0.4,
-      duration: TIMINGS.act1End,
+      orbitAngle: 0.24,
+      orbitRadius: 17.6,
+      camY: 13.8,
+      lookY: 0.45,
+      lookZ: 1.4,
+      duration: TIMINGS.act1AerialEnd,
       ease: 'power2.inOut'
     },
     TIMINGS.act1Start
@@ -190,42 +271,144 @@ function buildMasterTimeline() {
 
   masterTimeline.to(
     heartGarden.uniforms.uBloomProgress,
-    {
-      value: 1.0,
-      duration: 5.2,
-      ease: 'power2.out'
-    },
-    0.2
+    { value: 1.0, duration: 4.8, ease: 'power2.out' },
+    0.15
   );
 
-  // Luminous radial ripple shockwave across the heart
   masterTimeline.fromTo(
     heartGarden.uniforms.uRippleRadius,
     { value: 0.0 },
-    { value: 9.2, duration: 3.1, ease: 'power1.out' },
-    2.4
+    { value: 10.6, duration: 3.1, ease: 'power1.out' },
+    1.5
   );
   masterTimeline.fromTo(
     heartGarden.uniforms.uRippleStrength,
     { value: 0.0 },
-    { value: 1.0, duration: 0.65, ease: 'power2.out' },
-    2.4
+    { value: 1.0, duration: 0.55, ease: 'power2.out' },
+    1.5
   );
   masterTimeline.to(
     heartGarden.uniforms.uRippleStrength,
-    { value: 0.0, duration: 1.1, ease: 'power2.in' },
-    4.6
+    { value: 0.0, duration: 1.0, ease: 'power2.in' },
+    3.6
   );
 
-  // ===== ACT 2 (6.2s – 7.5s): Tilt to Starry Night, Moon & Butterfly Takeoff =====
+  // ===== ETAPA 2A (4.2s – 8.2s): Recorrido — Claro de los Lirios =====
   masterTimeline.to(
     camRig,
     {
+      useDirectPos: 1,
+      directX: -6.8,
+      directY: 2.3,
+      directZ: 4.4,
+      lookX: groves.lilies.x,
+      lookY: 0.62,
+      lookZ: groves.lilies.z,
+      duration: 1.35,
+      ease: 'power2.inOut'
+    },
+    TIMINGS.tourLiliesStart
+  );
+  masterTimeline.to(
+    camRig,
+    {
+      directX: -4.6,
+      directY: 1.28,
+      directZ: 2.3,
+      lookX: groves.lilies.x + 0.1,
+      lookY: 0.60,
+      lookZ: groves.lilies.z,
+      duration: 2.65,
+      ease: 'power1.inOut'
+    },
+    TIMINGS.tourLiliesStart + 1.35
+  );
+  masterTimeline.to(
+    hummingbird.state,
+    { stage: 1.0, duration: 1.6, ease: 'power2.inOut' },
+    TIMINGS.tourLiliesStart + 0.1
+  );
+
+  // ===== ETAPA 2B (8.2s – 12.2s): Recorrido — Valle de los Tulipanes =====
+  masterTimeline.to(
+    camRig,
+    {
+      directX: -1.8,
+      directY: 1.35,
+      directZ: 5.9,
+      lookX: groves.tulips.x,
+      lookY: 0.56,
+      lookZ: groves.tulips.z,
+      duration: 1.45,
+      ease: 'power2.inOut'
+    },
+    TIMINGS.tourTulipsStart
+  );
+  masterTimeline.to(
+    camRig,
+    {
+      directX: 1.5,
+      directY: 1.18,
+      directZ: 5.5,
+      lookX: groves.tulips.x,
+      lookY: 0.56,
+      lookZ: groves.tulips.z,
+      duration: 2.55,
+      ease: 'power1.inOut'
+    },
+    TIMINGS.tourTulipsStart + 1.45
+  );
+  masterTimeline.to(
+    hummingbird.state,
+    { stage: 2.0, duration: 1.6, ease: 'power2.inOut' },
+    TIMINGS.tourTulipsStart + 0.1
+  );
+
+  // ===== ETAPA 2C (12.2s – 16.2s): Recorrido — Santuario de las Rosas =====
+  masterTimeline.to(
+    camRig,
+    {
+      directX: 4.6,
+      directY: 1.28,
+      directZ: 2.4,
+      lookX: groves.roses.x,
+      lookY: 0.55,
+      lookZ: groves.roses.z,
+      duration: 1.45,
+      ease: 'power2.inOut'
+    },
+    TIMINGS.tourRosesStart
+  );
+  masterTimeline.to(
+    camRig,
+    {
+      directX: 6.1,
+      directY: 1.38,
+      directZ: 1.4,
+      lookX: groves.roses.x,
+      lookY: 0.55,
+      lookZ: groves.roses.z,
+      duration: 2.55,
+      ease: 'power1.inOut'
+    },
+    TIMINGS.tourRosesStart + 1.45
+  );
+  masterTimeline.to(
+    hummingbird.state,
+    { stage: 3.0, duration: 1.6, ease: 'power2.inOut' },
+    TIMINGS.tourRosesStart + 0.1
+  );
+
+  // ===== ETAPA 3 (16.2s – 18.6s): Cielo Nocturno, Luna, Mariposas y Colibrí =====
+  masterTimeline.to(
+    camRig,
+    {
+      directX: 0.0,
+      directY: 2.4,
+      directZ: 15.5,
       lookX: mx * 0.48,
       lookY: my * 0.44,
       lookZ: mz * 0.25,
-      camY: 2.35,
-      orbitRadius: 13.8,
       duration: TIMINGS.act2End - TIMINGS.act2Start,
       ease: 'power2.inOut'
     },
@@ -235,12 +418,27 @@ function buildMasterTimeline() {
   masterTimeline.fromTo(
     butterflySwarm.state,
     { flightPhase: 0.0, riseProgress: 0.0 },
-    { flightPhase: 1.0, riseProgress: 0.35, duration: 1.3, ease: 'power2.inOut', immediateRender: false },
-    TIMINGS.act2Start - 0.1
+    {
+      flightPhase: 1.0,
+      riseProgress: 0.35,
+      duration: 2.1,
+      ease: 'power2.inOut',
+      immediateRender: false
+    },
+    TIMINGS.act2Start - 0.15
+  );
+  masterTimeline.to(
+    hummingbird.state,
+    { stage: 4.0, duration: 2.2, ease: 'power2.inOut' },
+    TIMINGS.act2Start
   );
 
-  // ===== ACT 3 (7.48s – 11.6s): Ascending Double-Helix Petal Vortex =====
-  masterTimeline.set(petalPortrait.uniforms.uPortraitOpacity, { value: 1.0 }, TIMINGS.act3Start);
+  // ===== ETAPA 4 (18.5s – 23.0s): Vórtice Ascendente de Pétalos =====
+  masterTimeline.set(
+    petalPortrait.uniforms.uPortraitOpacity,
+    { value: 1.0 },
+    TIMINGS.act3Start
+  );
 
   masterTimeline.to(
     petalPortrait.uniforms.uVortexProgress,
@@ -254,95 +452,77 @@ function buildMasterTimeline() {
 
   masterTimeline.to(
     petalPortrait.uniforms.uColorMix,
-    {
-      value: 1.0,
-      duration: 2.6,
-      ease: 'power2.inOut'
-    },
-    TIMINGS.act3Start + 1.45
+    { value: 1.0, duration: 2.8, ease: 'power2.inOut' },
+    TIMINGS.act3Start + 1.55
   );
 
   masterTimeline.to(
     heartGarden.uniforms.uGardenVisibility,
-    {
-      value: 0.24,
-      duration: 2.8,
-      ease: 'power2.out'
-    },
-    TIMINGS.act3Start + 0.4
+    { value: 0.20, duration: 3.0, ease: 'power2.out' },
+    TIMINGS.act3Start + 0.35
   );
 
   masterTimeline.to(
     butterflySwarm.state,
-    {
-      flightPhase: 2.0,
-      riseProgress: 0.78,
-      duration: 3.1,
-      ease: 'power1.inOut'
-    },
-    TIMINGS.act3Start + 0.05
+    { flightPhase: 2.0, riseProgress: 0.78, duration: 3.4, ease: 'power1.inOut' },
+    TIMINGS.act3Start + 0.1
   );
 
-  // Camera glides smoothly upward following the double helix toward the portrait
+  // Ascenso suave de cámara siguiendo la doble hélice hacia el retrato
   masterTimeline.to(
     camRig,
     {
-      useDirectPos: 1,
       directX: pcx,
       directY: pcy - 0.2,
       directZ: portraitCamZ + 1.6,
       lookX: pcx,
       lookY: pcy - 0.25,
       lookZ: pcz,
-      duration: 4.1,
+      duration: 4.3,
       ease: 'power2.inOut'
     },
     TIMINGS.act3Start + 0.1
   );
 
-  // ===== ACT 4 (11.6s – 18.0s): Living Petal Portrait, Eyes Opening & Dedication =====
+  // ===== ETAPA 5 (23.0s – 28.5s+): Retrato Vivo, Pétalos Cayendo y Carta =====
   masterTimeline.to(
     camRig,
-    {
-      directZ: portraitCamZ,
-      duration: 1.4,
-      ease: 'power2.out'
-    },
+    { directZ: portraitCamZ, duration: 1.5, ease: 'power2.out' },
     TIMINGS.act4Start
   );
 
   masterTimeline.to(
     petalPortrait.uniforms.uSettleAmount,
-    {
-      value: 1.0,
-      duration: 1.4,
-      ease: 'power2.out'
-    },
+    { value: 1.0, duration: 1.4, ease: 'power2.out' },
     TIMINGS.act4Start - 0.2
   );
 
   masterTimeline.to(
     nightSky.moonUniforms.uMoonDim,
-    {
-      value: 0.72,
-      duration: 1.6,
-      ease: 'power2.out'
-    },
+    { value: 0.72, duration: 1.6, ease: 'power2.out' },
     TIMINGS.act4Start
   );
 
   masterTimeline.to(
     butterflySwarm.state,
-    {
-      flightPhase: 3.0,
-      riseProgress: 1.0,
-      duration: 1.6,
-      ease: 'power2.out'
-    },
-    TIMINGS.act3End - 0.9
+    { flightPhase: 3.0, riseProgress: 1.0, duration: 1.8, ease: 'power2.out' },
+    TIMINGS.act3End - 0.85
   );
 
-  // Gentle eye-opening reveal at 14.3s with pearlescent shimmer wave
+  masterTimeline.to(
+    hummingbird.state,
+    { stage: 5.0, duration: 2.4, ease: 'power2.out' },
+    TIMINGS.act3End - 0.6
+  );
+
+  // Lluvia continua de pétalos de rosa, tulipán y lirio detrás del retrato
+  masterTimeline.to(
+    fallingPetals.uniforms.uOpacity,
+    { value: 1.0, duration: 2.0, ease: 'power2.out' },
+    TIMINGS.act4Start - 0.5
+  );
+
+  // Apertura mágica de ojos (25.4s) sincronizada con la cadencia musical
   masterTimeline.to(
     petalPortrait.uniforms.uEyeOpen,
     {
@@ -366,7 +546,7 @@ function buildMasterTimeline() {
     TIMINGS.eyeOpenTime
   );
 
-  // Epilogue dedication & corner controls at 14.8s
+  // Aparición del epílogo y controles (26.0s)
   masterTimeline.call(
     () => {
       if (state.started) setEpilogueVisible(true);
@@ -375,7 +555,7 @@ function buildMasterTimeline() {
     TIMINGS.dedicationTime
   );
 
-  // Enable full touch/cursor repulsion once settled
+  // Activación de repulsión elástica interactiva y parpadeos naturales
   masterTimeline.call(
     () => {
       if (state.started) {
@@ -394,19 +574,20 @@ function buildMasterTimeline() {
 
 buildMasterTimeline();
 
-// Set serene welcome pre-scene frame
+// Encuadre inicial sereno en la pantalla de bienvenida
 function applyWelcomeView() {
   camRig.orbitAngle = 0.25;
-  camRig.orbitRadius = 15.8;
-  camRig.camY = 12.2;
+  camRig.orbitRadius = 19.2;
+  camRig.camY = 14.5;
   camRig.lookX = 0;
   camRig.lookY = -0.2;
-  camRig.lookZ = -1.0;
+  camRig.lookZ = -0.8;
   camRig.useDirectPos = 0;
-  heartGarden.uniforms.uIntroBloom.value = 0.42;
+  heartGarden.uniforms.uIntroBloom.value = 0.48;
   heartGarden.uniforms.uBloomProgress.value = 0.0;
-  heartGarden.uniforms.uGardenVisibility.value = 0.92;
+  heartGarden.uniforms.uGardenVisibility.value = 0.94;
   petalPortrait.uniforms.uPortraitOpacity.value = 0.0;
+  fallingPetals.uniforms.uOpacity.value = 0.0;
   applyCameraRig();
 }
 applyWelcomeView();
@@ -418,6 +599,8 @@ function startExperience() {
   state.phase = 'playing';
   state.eyeChimePlayed = false;
   state.blinking = false;
+  state.activeCaptionId = null;
+  tourCaption.classList.remove('is-visible');
   petalPortrait.interactivityEnabled = false;
   petalPortrait.resetInteraction();
   canvas.classList.remove('is-interactive');
@@ -435,6 +618,8 @@ function replayExperience() {
   state.phase = 'playing';
   state.eyeChimePlayed = false;
   state.blinking = false;
+  state.activeCaptionId = null;
+  tourCaption.classList.remove('is-visible');
   petalPortrait.interactivityEnabled = false;
   petalPortrait.resetInteraction();
   canvas.classList.remove('is-interactive');
@@ -454,6 +639,7 @@ function updateAudioIcon() {
 }
 
 function openLetterModal() {
+  audioManager.triggerLetterChord();
   letterModal.classList.add('is-open');
   letterModal.setAttribute('aria-hidden', 'false');
 }
@@ -463,7 +649,7 @@ function closeLetterModal() {
   letterModal.setAttribute('aria-hidden', 'true');
 }
 
-// UI event bindings
+// Eventos de interfaz
 enterBtn.addEventListener('click', startExperience);
 btnReplay.addEventListener('click', replayExperience);
 btnAudio.addEventListener('click', () => {
@@ -480,7 +666,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Pointer & touch interactivity for petal portrait
+// Interactividad táctil / cursor para el retrato vivo
 let isPointerDown = false;
 canvas.addEventListener('pointermove', (e) => {
   petalPortrait.setPointer(e.clientX, e.clientY, env.camera, true);
@@ -509,7 +695,6 @@ if (typeof window.DeviceOrientationEvent !== 'undefined' && isMobile) {
   );
 }
 
-// Resize handling
 window.addEventListener('resize', () => {
   const dpr = env.resize(window.innerWidth, window.innerHeight);
   nightSky.setPixelRatio(dpr);
@@ -520,7 +705,8 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Deterministic seek helper for debug GUI & automated verification
+// Helper determinista para inspección con `lil-gui` y verificación automatizada
+let elapsed = 0;
 function seekTo(seconds) {
   const t = THREE.MathUtils.clamp(seconds, 0, TIMINGS.timelineEnd);
   state.started = true;
@@ -529,8 +715,12 @@ function seekTo(seconds) {
   buildMasterTimeline();
   masterTimeline.pause(t, true);
 
-  // Snap butterflies/fireflies directly using elapsed time so the next animate() frame doesn't jump
+  // Sincronizar fauna usando `elapsed` para evitar saltos bruscos en el siguiente frame
   butterflySwarm.update(elapsed, true);
+  hummingbird.update(elapsed, true);
+  fallingPetals.update(elapsed);
+
+  updateTourCaption(t);
   petalPortrait.interactivityEnabled = t >= TIMINGS.dedicationTime;
   setEpilogueVisible(t >= TIMINGS.dedicationTime);
   state.phase = t >= TIMINGS.dedicationTime + 0.8 ? 'interactive' : 'playing';
@@ -550,67 +740,80 @@ window.__JARDIN__ = {
     ready: petalPortrait.ready,
     time: masterTimeline.time(),
     flightPhase: butterflySwarm.state.flightPhase,
+    hummingbirdStage: hummingbird.state.stage,
+    fallingOpacity: fallingPetals.uniforms.uOpacity.value,
     eyeOpen: petalPortrait.uniforms.uEyeOpen.value,
     vortexProgress: petalPortrait.uniforms.uVortexProgress.value,
     colorMix: petalPortrait.uniforms.uColorMix.value,
     audioMode: audioManager.mode,
     muted: audioManager.isMuted(),
+    activeCaption: state.activeCaptionId,
     epilogueVisible: epilogue.classList.contains('is-visible')
   })
 };
 
-// Optional ?debug=true lil-gui panel (code-split via dynamic import)
+// Panel de diagnóstico opcional (?debug=true) cargado bajo demanda
 const params = new URLSearchParams(window.location.search);
 let debugFps = null;
 if (params.get('debug') === 'true') {
-  import('lil-gui').then(({ default: GUI }) => {
-    const gui = new GUI({ title: 'Jardín Debug' });
-    const ctrl = {
-      time: 0,
-      fps: '60',
-      bloomIntensity: env.bloomEffect.intensity,
-      bloomThreshold: env.bloomEffect.luminanceMaterial.threshold,
-      pointScale: petalPortrait.uniforms.uPointScale.value,
-      eyeOpen: 0
-    };
-    debugFps = (val) => {
-      ctrl.fps = `${Math.round(val)}`;
-    };
+  import('lil-gui')
+    .then(({ default: GUI }) => {
+      const gui = new GUI({ title: 'Jardín Debug' });
+      const ctrl = {
+        time: 0,
+        fps: '60',
+        bloomIntensity: env.bloomEffect.intensity,
+        bloomThreshold: env.bloomEffect.luminanceMaterial.threshold,
+        pointScale: petalPortrait.uniforms.uPointScale.value,
+        eyeOpen: 0
+      };
+      debugFps = (val) => {
+        ctrl.fps = `${Math.round(val)}`;
+      };
 
-    const tCtrl = gui
-      .add(ctrl, 'time', 0, TIMINGS.timelineEnd, 0.05)
-      .name('Timeline (s)')
-      .onChange((v) => seekTo(v));
+      const tCtrl = gui
+        .add(ctrl, 'time', 0, TIMINGS.timelineEnd, 0.05)
+        .name('Timeline (s)')
+        .onChange((v) => seekTo(v));
 
-    gui.add({ act1: () => { ctrl.time = 3.8; tCtrl.updateDisplay(); seekTo(3.8); } }, 'act1').name('Act 1: Corazón');
-    gui.add({ act2: () => { ctrl.time = 6.9; tCtrl.updateDisplay(); seekTo(6.9); } }, 'act2').name('Act 2: Luna');
-    gui.add({ act3: () => { ctrl.time = 9.4; tCtrl.updateDisplay(); seekTo(9.4); } }, 'act3').name('Act 3: Vórtice');
-    gui.add({ act4c: () => { ctrl.time = 12.8; tCtrl.updateDisplay(); seekTo(12.8); } }, 'act4c').name('Act 4: Ojos cerrados');
-    gui.add({ act4o: () => { ctrl.time = 15.6; tCtrl.updateDisplay(); seekTo(15.6); } }, 'act4o').name('Act 4: Ojos abiertos');
+      const jump = (sec) => () => {
+        ctrl.time = sec;
+        tCtrl.updateDisplay();
+        seekTo(sec);
+      };
 
-    const bFolder = gui.addFolder('Post-Procesado');
-    bFolder.add(ctrl, 'bloomIntensity', 0, 2.2, 0.05).onChange((v) => {
-      env.bloomEffect.intensity = v;
-    });
-    bFolder.add(ctrl, 'bloomThreshold', 0.2, 2.0, 0.02).onChange((v) => {
-      env.bloomEffect.luminanceMaterial.threshold = v;
-    });
+      gui.add({ s: jump(2.6) }, 's').name('Corazón Aéreo');
+      gui.add({ s: jump(6.2) }, 's').name('Tour: Lirios');
+      gui.add({ s: jump(10.2) }, 's').name('Tour: Tulipanes');
+      gui.add({ s: jump(14.2) }, 's').name('Tour: Rosas');
+      gui.add({ s: jump(17.4) }, 's').name('Luna y Mariposas');
+      gui.add({ s: jump(20.6) }, 's').name('Vórtice');
+      gui.add({ s: jump(24.0) }, 's').name('Retrato: Cerrados');
+      gui.add({ s: jump(27.2) }, 's').name('Retrato + Pétalos');
 
-    const pFolder = gui.addFolder('Retrato');
-    pFolder.add(ctrl, 'pointScale', 6, 30, 0.5).onChange((v) => {
-      petalPortrait.uniforms.uPointScale.value = v;
-    });
-    pFolder.add(ctrl, 'eyeOpen', 0, 1, 0.02).onChange((v) => {
-      petalPortrait.uniforms.uEyeOpen.value = v;
-    });
+      const bFolder = gui.addFolder('Post-Procesado');
+      bFolder.add(ctrl, 'bloomIntensity', 0, 2.2, 0.05).onChange((v) => {
+        env.bloomEffect.intensity = v;
+      });
+      bFolder.add(ctrl, 'bloomThreshold', 0.2, 2.0, 0.02).onChange((v) => {
+        env.bloomEffect.luminanceMaterial.threshold = v;
+      });
 
-    gui.add(ctrl, 'fps').name('FPS').listen();
-  }).catch((err) => console.error('Debug GUI failed:', err));
+      const pFolder = gui.addFolder('Retrato');
+      pFolder.add(ctrl, 'pointScale', 6, 30, 0.5).onChange((v) => {
+        petalPortrait.uniforms.uPointScale.value = v;
+      });
+      pFolder.add(ctrl, 'eyeOpen', 0, 1, 0.02).onChange((v) => {
+        petalPortrait.uniforms.uEyeOpen.value = v;
+      });
+
+      gui.add(ctrl, 'fps').name('FPS').listen();
+    })
+    .catch((err) => console.error('Debug GUI failed:', err));
 }
 
-// Render loop (using performance.now() instead of deprecated THREE.Clock)
+// Bucle principal de renderizado (sin THREE.Clock para cero advertencias)
 let lastTime = performance.now();
-let elapsed = 0;
 let fpsFrames = 0;
 let fpsAccum = 0;
 
@@ -621,7 +824,6 @@ function animate() {
   lastTime = now;
   elapsed += dt;
 
-  // FPS sampling for ?debug=true
   if (debugFps) {
     fpsFrames += 1;
     fpsAccum += dt;
@@ -632,13 +834,18 @@ function animate() {
     }
   }
 
-  // Pre-scene gentle drifting welcome orbit
+  // Deriva serena del jardín en la pantalla de bienvenida
   if (state.phase === 'welcome') {
-    camRig.orbitAngle = 0.25 + Math.sin(elapsed * 0.14) * 0.22;
-    camRig.camY = 12.2 + Math.sin(elapsed * 0.28) * 0.45;
+    camRig.orbitAngle = 0.25 + Math.sin(elapsed * 0.14) * 0.20;
+    camRig.camY = 14.5 + Math.sin(elapsed * 0.28) * 0.45;
   }
 
-  // Automatic natural blinks in interactive Act 4
+  // Actualización sincronizada de subtítulos del recorrido guiado
+  if (state.started && state.phase === 'playing') {
+    updateTourCaption(masterTimeline.time());
+  }
+
+  // Parpadeos naturales periódicos en el Acto final
   if (state.phase === 'interactive' && !state.blinking) {
     state.nextBlinkTimer -= dt;
     if (state.nextBlinkTimer <= 0) {
@@ -650,13 +857,15 @@ function animate() {
   heartGarden.update(elapsed);
   nightSky.update(elapsed);
   butterflySwarm.update(elapsed);
+  hummingbird.update(elapsed);
+  fallingPetals.update(elapsed);
   petalPortrait.update(elapsed, dt);
 
   env.render();
 }
 animate();
 
-// Load and sample portrait assets asynchronously
+// Carga asíncrona y muestreo inteligente del retrato
 petalPortrait
   .init()
   .then(() => {

@@ -7,17 +7,21 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#04020a" />
-    <title>Jardín de mi Flor — Para María Alejandra</title>
+    <title>Jardín de mi Flor — Para María Alejandra · De tu Colibrí</title>
     <meta
       name="description"
-      content="Un jardín floral nocturno en 3D hecho especialmente para María Alejandra — Mi Florcita."
+      content="Regalo de Fin de Año (31 de diciembre de 2026) de Antony Salcedo (tu colibrí) para María Alejandra (mi Florcita hermosa): un jardín 3D con lirios, tulipanes, rosas, mariposas y retrato vivo."
     />
+
+    <!-- Fuentes editoriales románticas -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Fondo oscuro inmediato para evitar destellos blancos durante la carga -->
     <style>
       html,
       body {
@@ -31,9 +35,10 @@
     </style>
   </head>
   <body>
+    <!-- Lienzo principal WebGL a pantalla completa -->
     <canvas id="scene-canvas" aria-label="Experiencia 3D Jardín de mi Flor"></canvas>
 
-    <!-- Pantalla de Bienvenida (Pre-escena) -->
+    <!-- ==================== Pantalla de Bienvenida ==================== -->
     <section
       id="welcome-screen"
       class="welcome-screen"
@@ -41,26 +46,84 @@
     >
       <div class="welcome-backdrop" aria-hidden="true"></div>
       <div class="welcome-content">
+        <!-- Emblema en línea fina: un colibrí frente a una flor -->
         <svg
           class="botanical-mark"
-          width="36"
-          height="36"
-          viewBox="0 0 36 36"
+          width="68"
+          height="46"
+          viewBox="0 0 68 46"
           fill="none"
           aria-hidden="true"
         >
+          <!-- Flor estilizada a la derecha -->
           <path
-            d="M18 3C19.6 10.2 25.8 16.4 33 18C25.8 19.6 19.6 25.8 18 33C16.4 25.8 10.2 19.6 3 18C10.2 16.4 16.4 10.2 18 3Z"
+            d="M50 38C50 31 50.5 26 51.5 21"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linecap="round"
+          />
+          <path
+            d="M51.5 21C47.5 18.5 47 13.5 51.5 11.5C56 13.5 55.5 18.5 51.5 21Z"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M51.5 21C46 21 43 17.5 44.5 14C47.5 14.5 50 17.5 51.5 21Z"
             stroke="currentColor"
             stroke-width="1"
             stroke-linejoin="round"
           />
-          <circle cx="18" cy="18" r="2.2" fill="currentColor" />
+          <path
+            d="M51.5 21C57 21 60 17.5 58.5 14C55.5 14.5 53 17.5 51.5 21Z"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+          <circle cx="51.5" cy="17.5" r="1.4" fill="currentColor" />
+
+          <!-- Colibrí en vuelo suspendido a la izquierda -->
+          <path
+            d="M30 18.5L42.5 16.8"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linecap="round"
+          />
+          <path
+            d="M30 18.5C28.2 15.8 24.4 16 22.8 18.8C20.2 21.8 17.5 25.4 14 27.5C18.2 27.8 21.8 26.2 24.6 23.2C26.8 22.5 29.2 21.4 30 18.5Z"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M23.6 18.4C20.4 11.4 13.8 6.8 8.2 7.2C10.8 12.6 16.2 16.8 22.2 19.6"
+            stroke="currentColor"
+            stroke-width="1.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20.2 21.8C16.2 17.2 11 13.8 6.4 14.5C9.5 18.8 14.4 21.8 19.5 23.4"
+            stroke="currentColor"
+            stroke-width="0.9"
+            stroke-linecap="round"
+            opacity="0.78"
+          />
+          <path
+            d="M14 27.5L8.5 32.5M14.8 27.5L11.5 34.2"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+          />
+          <circle cx="26.8" cy="18.2" r="0.9" fill="currentColor" />
         </svg>
 
-        <h1 class="welcome-title">Para María Alejandra</h1>
-        <p class="welcome-subtitle">
-          Mi Florcita — un jardín entero hecho para ti
+        <p id="welcome-eyebrow" class="welcome-eyebrow">
+          31 de diciembre de 2026 · Regalo de Fin de Año
+        </p>
+        <h1 id="welcome-title" class="welcome-title">Para María Alejandra</h1>
+        <p id="welcome-subtitle" class="welcome-subtitle">
+          Para mi Florcita hermosa — un jardín entero sembrado con amor por tu colibrí
         </p>
 
         <button
@@ -69,26 +132,36 @@
           class="enter-btn"
           disabled
         >
-          <span class="enter-btn-label">Entrar a tu jardín</span>
+          <span class="enter-btn-label">Recorrer tu jardín</span>
         </button>
-        <p id="loading-hint" class="loading-hint">Preparando tus flores…</p>
+        <p id="loading-hint" class="loading-hint">Preparando tus flores y tu canción…</p>
       </div>
     </section>
 
-    <!-- Epílogo tipográfico (Acto 4) -->
-    <aside id="epilogue" class="epilogue" aria-live="polite">
-      <p class="epilogue-quote">Cada flor me llevó hasta ti</p>
-      <p class="epilogue-signature">María Alejandra · Mi Florcita</p>
+    <!-- ==================== Subtítulo poético del recorrido ==================== -->
+    <aside id="tour-caption" class="tour-caption" aria-live="polite">
+      <p id="tour-caption-label" class="tour-caption-label"></p>
+      <p id="tour-caption-verse" class="tour-caption-verse"></p>
     </aside>
 
-    <!-- Controles discretos en esquinas -->
+    <!-- ==================== Epílogo tipográfico (Acto 4) ==================== -->
+    <aside id="epilogue" class="epilogue" aria-live="polite">
+      <p id="epilogue-quote" class="epilogue-quote">
+        Cada flor de este jardín me llevó hasta ti, mi Florcita hermosa
+      </p>
+      <p id="epilogue-signature" class="epilogue-signature">
+        María Alejandra · Con todo mi amor, Antony Salcedo, tu colibrí
+      </p>
+    </aside>
+
+    <!-- ==================== Controles discretos en esquinas ==================== -->
     <nav id="hud-controls" class="hud-controls" aria-label="Controles de la experiencia">
       <div class="hud-left">
         <button
           id="btn-replay"
           type="button"
           class="hud-btn"
-          aria-label="Repetir la experiencia"
+          aria-label="Repetir el recorrido"
           title="Repetir"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -115,9 +188,9 @@
         <button
           id="btn-letter"
           type="button"
-          class="hud-btn"
-          aria-label="Leer dedicatoria"
-          title="Dedicatoria"
+          class="hud-btn hud-btn-accent"
+          aria-label="Leer carta de amor"
+          title="Leer carta de amor"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect
@@ -137,7 +210,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span>Dedicatoria</span>
+          <span>Carta de amor</span>
         </button>
 
         <button
@@ -180,7 +253,7 @@
       </div>
     </nav>
 
-    <!-- Modal de dedicatoria poética -->
+    <!-- ==================== Modal: Carta de amor de Fin de Año ==================== -->
     <div
       id="letter-modal"
       class="letter-modal"
@@ -195,12 +268,13 @@
           id="btn-close-letter"
           type="button"
           class="letter-close"
-          aria-label="Cerrar dedicatoria"
+          aria-label="Cerrar carta de amor"
         >
           ×
         </button>
-        <p class="letter-eyebrow">Un mensaje para ti</p>
-        <h2 id="letter-title" class="letter-title">Para mi Florcita</h2>
+        <p id="letter-eyebrow" class="letter-eyebrow"></p>
+        <h2 id="letter-title" class="letter-title"></h2>
+        <div class="letter-ornament" aria-hidden="true"></div>
         <div id="letter-body" class="letter-body"></div>
         <p id="letter-signature" class="letter-signature"></p>
       </article>

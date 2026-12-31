@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Inicializa el WebGLRenderer, la cámara perspectiva, la escena
+ * nocturna y el pipeline de post-procesado HDR con `pmndrs/postprocessing`
+ * (Bloom selectivo `mipmapBlur`, viñeta cinematográfica y tone mapping
+ * ACES Filmic).
+ */
+
 import * as THREE from 'three';
 import {
   BlendFunction,
