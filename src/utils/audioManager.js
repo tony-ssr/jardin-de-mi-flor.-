@@ -367,6 +367,27 @@ export class AudioManager {
     });
   }
 
+  /** Susurro suave descendente de arpa al cerrar y despedir al colibrí. */
+  triggerLetterCloseChime() {
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    const notes = [659.25, 523.25, 440.0];
+    notes.forEach((freq, idx) => {
+      const t0 = now + idx * 0.08;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = idx === 1 ? 'sine' : 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.016 - idx * 0.003, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+      osc.connect(gain);
+      gain.connect(this.reverbNode);
+      osc.start(t0);
+      osc.stop(t0 + 1.65);
+    });
+  }
+
   /** Alterna silencio con rampa suave. */
   toggleMute() {
     this.muted = !this.muted;

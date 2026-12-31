@@ -1,4 +1,4 @@
-# 🌸 Jardín de mi Flor — Para María Alejandra
+# 🌸 Jardín de mi Flor · Para María Alejandra
 
 > *Regalo digital de Fin de Año (**31 de diciembre de 2026**) hecho con todo mi amor por **Antony Salcedo** (*tu colibrí*) para **María Alejandra** (*mi Florcita hermosa*), celebrando nuestra historia desde el **7 de enero de 2026** rumbo a nuestro primer año juntos el **7 de enero de 2027**.*
 
@@ -19,7 +19,7 @@
 - 🦋 **Enjambre de mariposas 3D y luciérnagas doradas** con aleteo en GPU que despegan hacia la luna llena y forman un halo alrededor del retrato sin cubrir nunca el rostro.
 - 🌧️ **Lluvia continua de pétalos 3D** de rosa, tulipán y lirio cayendo suavemente detrás de tu foto y tu mensaje de amor.
 - 🎶 **Música romántica original compuesta y sincronizada** (`public/assets/musica.mp3`, 68 s en bucle estéreo sin cortes): piano felt, arpa de concierto, violonchelo, cuerdas legato y celesta cristalina justo cuando abres los ojos.
-- 💌 **Carta de amor de Fin de Año** y epílogo dedicados personalmente a *mi Florcita hermosa* de parte de *Antony Salcedo, tu colibrí*.
+- 💌 **Carta de amor animada y decorada** con marcos botánicos, ramo en la cabecera, sello de lacre (`M ♥ A`), despliegue 3D tipo cuento al abrir y cerrar, lluvia de pétalos de fondo y tu colibrí merodeando por los bordes.
 - ⚡ **Arquitectura 100 % frontend (Zero-Backend)** compatible simultáneamente con **GitHub Pages** y **Vercel**.
 
 ---
@@ -29,11 +29,11 @@
 | Etapa | Tiempo | Escena Visual | Música Sincronizada |
 | :--- | :--- | :--- | :--- |
 | **0 · Bienvenida** | Pre-escena | Emblema de colibrí y flor, jardín respirando en penumbra y botón *"Recorrer tu jardín"*. | Precarga silenciosa del audio (desbloqueo tras clic). |
-| **1 · Corazón Aéreo** | `0.0s – 4.2s` | Vista orbital descendente sobre el corazón de rosas, tulipanes y lirios abriéndose con onda radial luminosa. | Armónicos de arpa, celesta y piano felt en `Fmaj9`. |
-| **2 · Recorrido Guiado** | `4.2s – 16.2s` | Paseo cercano guiado por tu colibrí:<br>• **I · Sendero de los Lirios** (`4.2s – 8.2s`)<br>• **II · Valle de los Tulipanes** (`8.2s – 12.2s`)<br>• **III · Santuario de las Rosas** (`12.2s – 16.2s`) | Melodía íntima de piano felt → entra violonchelo en tulipanes → florecen cuerdas legato en rosas. |
-| **3 · Luna y Fauna** | `16.2s – 18.6s` | Inclinación hacia 4,200 estrellas y la luna llena mientras despegan las mariposas y el colibrí. | Crescendo etéreo de cuerdas y celesta. |
-| **4 · Vórtice** | `18.5s – 23.0s` | Miles de pétalos despegan del corazón formando una doble hélice con *curl noise* rumbo al cielo. | Glissando ascendente mágico de arpa y celesta. |
-| **5 · Retrato Vivo** | `23.0s – 28.5s+` | Tu retrato en pétalos (ojos cerrados → apertura a `25.4s` con onda brillante, parpadeos naturales e interactividad elástica), pétalos cayendo atrás, epílogo y acceso a la **Carta de amor**. | Clímax `Fmaj9`, destello cristalino a `25.4s` y nocturno infinito en loop sereno para leer la carta. |
+| **1 · Corazón Aéreo** | `0.0s a 4.2s` | Vista orbital descendente sobre el corazón de rosas, tulipanes y lirios abriéndose con onda radial luminosa. | Armónicos de arpa, celesta y piano felt en `Fmaj9`. |
+| **2 · Recorrido Guiado** | `4.2s a 16.2s` | Paseo cercano guiado por tu colibrí:<br>• **I · Sendero de los Lirios** (`4.2s a 8.2s`)<br>• **II · Valle de los Tulipanes** (`8.2s a 12.2s`)<br>• **III · Santuario de las Rosas** (`12.2s a 16.2s`) | Melodía íntima de piano felt → entra violonchelo en tulipanes → florecen cuerdas legato en rosas. |
+| **3 · Luna y Fauna** | `16.2s a 18.6s` | Inclinación hacia 4,200 estrellas y la luna llena mientras despegan las mariposas y el colibrí. | Crescendo etéreo de cuerdas y celesta. |
+| **4 · Vórtice** | `18.5s a 23.0s` | Miles de pétalos despegan del corazón formando una doble hélice con *curl noise* rumbo al cielo. | Glissando ascendente mágico de arpa y celesta. |
+| **5 · Retrato Vivo** | `23.0s a 28.5s+` | Tu retrato en pétalos (ojos cerrados → apertura a `25.4s` con onda brillante, parpadeos naturales e interactividad elástica), pétalos cayendo atrás, epílogo y acceso a la **Carta de amor**. | Clímax `Fmaj9`, destello cristalino a `25.4s` y nocturno infinito en loop sereno para leer la carta. |
 
 ---
 
@@ -68,6 +68,7 @@ jardin-de-mi-flor.-/
 │   ├── shaders/                  # 🎨 Shaders GLSL (.vert / .frag) modulares
 │   ├── utils/
 │   │   ├── audioManager.js       # 🔊 Reproductor AudioBuffer sin cortes + respaldo synth
+│   │   ├── letterScene2D.js      # 🌺 Pétalos cayendo y colibrí merodeando la carta (Canvas 2D)
 │   │   ├── portraitSampler.js    # 📊 Muestreo por importancia con Sobel y z-sorting
 │   │   └── textures.js           # 🖌️ Texturas procedurales de pétalo, brillo y toque
 │   └── styles/
@@ -131,6 +132,6 @@ Importa `tony-ssr/jardin-de-mi-flor.-` en Vercel. El archivo [`vercel.json`](ver
 
 ## 📜 Licencia y Dedicatoria
 
-Distribuido bajo licencia **MIT** — consulta [`LICENSE`](LICENSE).
+Distribuido bajo licencia **MIT**. Consulta [`LICENSE`](LICENSE).
 
 > *Hecho con todo el amor del mundo por **Antony Salcedo (tu colibrí)** para **María Alejandra (mi Florcita hermosa)**. Te amo hoy, mañana y siempre.*

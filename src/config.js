@@ -126,21 +126,21 @@ export const TOUR_CAPTIONS = [
   {
     id: 'lilies',
     label: 'I · Sendero de los Lirios',
-    verse: 'Blancos y radiantes, como la paz que encuentro en ti',
+    verse: 'Blancos y serenos, como la paz que siento cuando estoy contigo',
     start: TIMINGS.tourLiliesStart + 0.35,
     end: TIMINGS.tourTulipsStart - 0.35
   },
   {
     id: 'tulips',
     label: 'II · Valle de los Tulipanes',
-    verse: 'Cada color guarda una risa y una aventura del 2026',
+    verse: 'Llenos de vida, como cada aventura que vivimos juntos este año',
     start: TIMINGS.tourTulipsStart + 0.35,
     end: TIMINGS.tourRosesStart - 0.35
   },
   {
     id: 'roses',
     label: 'III · Santuario de las Rosas',
-    verse: 'Velvet y perfume eterno para mi Florcita hermosa',
+    verse: 'Suaves y eternas, hechas con todo mi amor para mi Florcita hermosa',
     start: TIMINGS.tourRosesStart + 0.35,
     end: TIMINGS.tourEnd - 0.35
   }
@@ -151,20 +151,21 @@ export const COPY = {
   welcomeEyebrow: '31 de diciembre de 2026 · Regalo de Fin de Año',
   welcomeTitle: 'Para María Alejandra',
   welcomeSubtitle:
-    'Para mi Florcita hermosa — un jardín entero sembrado con amor por tu colibrí',
+    'Para mi Florcita hermosa, un jardín entero sembrado con amor por tu colibrí',
   enterButton: 'Recorrer tu jardín',
   epilogueQuote: 'Cada flor de este jardín me llevó hasta ti, mi Florcita hermosa',
   epilogueSignature: 'María Alejandra · Con todo mi amor, Antony Salcedo, tu colibrí',
-  letterEyebrow:
-    '31 de diciembre de 2026 · Rumbo a nuestro primer año (7 ene 2026 — 7 ene 2027)',
-  letterTitle: 'Para mi Florcita hermosa, María Alejandra',
+  letterEyebrow: '31 de diciembre de 2026 · Para despedir este año contigo',
+  letterTitle: 'Mi Florcita hermosa, María Alejandra:',
   letterParagraphs: [
-    'Hoy, 31 de diciembre de 2026, antes de que termine este año tan inolvidable, quise regalarte un jardín bajo las estrellas que guarde un pedacito de todo lo que siento por ti: lirios que hablan de tu ternura, tulipanes llenos de la alegría de cada aventura juntos y rosas que llevan el perfume de nuestro amor.',
-    'Desde aquel 7 de enero de 2026 en que nos hicimos novios —y ahora a pocos días de celebrar nuestro primer año juntos este 7 de enero de 2027— he vivido contigo la historia más bonita de mi vida. Hemos compartido momentos mágicos, risas que nunca voy a olvidar y recuerdos que llevo tatuados en el corazón.',
-    'Hemos estado siempre el uno para el otro en las buenas y en las malas, en las alegrías y en las tristezas, frente a cada obstáculo y celebrando cada éxito. Gracias por tu mano firme, tu dulzura infinita y por caminar conmigo siempre; nos hemos apoyado en todo y siempre nos vamos a seguir apoyando.',
-    'Desde el fondo de mi corazón te lo digo hoy y te lo repetiré siempre: te amo a ti, únicamente a ti, María Alejandra. Nunca dudes de eso ni un solo segundo en la vida, porque eres la mujer de mi vida, la flor más hermosa de mi mundo y la persona con quien estoy y quiero estar para siempre.'
+    'Hoy que termina este 2026 no quería dejar pasar la noche sin darte este pequeño regalo hecho con todo mi amor. Quise crearte un jardín solo para ti, con lirios, tulipanes, rosas y mariposas que te llevaran poco a poco hasta tu sonrisa, porque así mismo llegaste tú a mi vida: llenándolo todo de luz, de calma y de colores bonitos.',
+    'Mirar atrás en este año es pensar en ti en cada recuerdo. Desde aquel 7 de enero de 2026 en que nos hicimos novios hemos vivido una historia demasiado hermosa, y me llena el alma saber que ya este 7 de enero de 2027 vamos a cumplir nuestro primer año de pareja. Qué felicidad tan grande ha sido compartir cada aventura, cada salida, cada risa y cada momento tan bonito a tu lado, pasándola tan bien simplemente por estar juntos.',
+    'Pero lo que más valoro de lo nuestro es cómo nos hemos cuidado en todo momento. Durante todo este año estuvimos juntos en las buenas y en las malas, en las alegrías y en las tristezas, cuando aparecieron obstáculos y también cuando celebramos nuestros éxitos. Siempre nos hemos apoyado sin soltarnos, y quiero que tengas la certeza de que así mismo nos vamos a seguir apoyando siempre.',
+    'Por eso hoy, desde el fondo de mi corazón, quiero recordarte que te amo muchísimo y que siempre te voy a amar a ti, únicamente a ti. Nunca dudes de eso, mi amor, nunca en la vida, porque tú eres la mujer de mi vida, mi alegría más grande y la persona con quien estoy hoy y con quien quiero estar siempre. Feliz fin de año, mi Florcita hermosa.'
   ],
-  letterSignature: 'Con todo mi amor, Antony Salcedo — Tu colibrí'
+  letterClosing: 'Con todo mi amor, siempre tuyo,',
+  letterSignature: 'Antony Salcedo, tu colibrí',
+  letterDateNote: 'Desde el 7 de enero de 2026 y para toda la vida'
 };
 
 export const INTERIOR_FLOWER_HEXES = [

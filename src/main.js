@@ -28,6 +28,7 @@ import { Hummingbird } from './scene/Hummingbird.js';
 import { FallingPetals } from './scene/FallingPetals.js';
 import { PetalPortrait } from './scene/PetalPortrait.js';
 import { AudioManager } from './utils/audioManager.js';
+import { LetterScene2D } from './utils/letterScene2D.js';
 
 const isMobile = detectMobile();
 const counts = isMobile ? COUNTS.mobile : COUNTS.desktop;
@@ -58,11 +59,18 @@ const iconAudioOff = document.getElementById('icon-audio-off');
 const btnLetter = document.getElementById('btn-letter');
 const letterModal = document.getElementById('letter-modal');
 const letterBackdrop = document.getElementById('letter-backdrop');
+const letterCard = document.getElementById('letter-card');
+const letterScroll = document.getElementById('letter-scroll');
+const letterShimmer = document.getElementById('letter-shimmer');
+const letterPetalsCanvas = document.getElementById('letter-petals-canvas');
+const letterBirdCanvas = document.getElementById('letter-bird-canvas');
 const btnCloseLetter = document.getElementById('btn-close-letter');
 const letterEyebrow = document.getElementById('letter-eyebrow');
 const letterTitle = document.getElementById('letter-title');
 const letterBody = document.getElementById('letter-body');
+const letterClosing = document.getElementById('letter-closing');
 const letterSignature = document.getElementById('letter-signature');
+const letterDateNote = document.getElementById('letter-date-note');
 
 // Hidratar todos los textos desde `src/config.js`
 welcomeEyebrow.textContent = COPY.welcomeEyebrow;
@@ -74,9 +82,11 @@ epilogueSignature.textContent = COPY.epilogueSignature;
 letterEyebrow.textContent = COPY.letterEyebrow;
 letterTitle.textContent = COPY.letterTitle;
 letterBody.innerHTML = COPY.letterParagraphs.map((p) => `<p>${p}</p>`).join('');
+letterClosing.textContent = COPY.letterClosing;
 letterSignature.textContent = COPY.letterSignature;
+letterDateNote.textContent = COPY.letterDateNote;
 
-// Inicialización del mundo 3D y audio
+// Inicialización del mundo 3D, escena botánica 2D de la carta y audio
 const env = createScene(canvas, isMobile);
 const nightSky = new NightSky(counts.stars);
 const heartGarden = new HeartGarden({
@@ -89,6 +99,11 @@ const hummingbird = new Hummingbird();
 const fallingPetals = new FallingPetals(counts.fallingPetals);
 const petalPortrait = new PetalPortrait(counts.portraitPetals, isMobile);
 const audioManager = new AudioManager();
+const letterScene = new LetterScene2D({
+  petalsCanvas: letterPetalsCanvas,
+  birdCanvas: letterBirdCanvas,
+  cardElement: letterCard
+});
 
 env.scene.add(nightSky.group);
 env.scene.add(heartGarden.group);
@@ -613,7 +628,7 @@ function startExperience() {
 
 function replayExperience() {
   if (!petalPortrait.ready) return;
-  closeLetterModal();
+  closeLetterModal(true);
   state.started = true;
   state.phase = 'playing';
   state.eyeChimePlayed = false;
@@ -638,15 +653,134 @@ function updateAudioIcon() {
   btnAudio.setAttribute('aria-label', muted ? 'Activar audio' : 'Silenciar audio');
 }
 
-function openLetterModal() {
-  audioManager.triggerLetterChord();
-  letterModal.classList.add('is-open');
-  letterModal.setAttribute('aria-hidden', 'false');
+/** Controla la coreografía GSAP de despliegue y plegado de la carta botánica. */
+let letterTimeline = null;
+let letterClosingInProgress = false;
+
+function getLetterRevealTargets() {
+  const targets = [];
+  const crest = letterCard.querySelector('.letter-crest');
+  const ornament = letterCard.querySelector('.letter-ornament');
+  const footer = letterCard.querySelector('.letter-footer');
+  if (crest) targets.push(crest);
+  if (letterEyebrow) targets.push(letterEyebrow);
+  if (letterTitle) targets.push(letterTitle);
+  if (ornament) targets.push(ornament);
+  letterBody.querySelectorAll('p').forEach((p) => targets.push(p));
+  if (footer) targets.push(footer);
+  return targets;
 }
 
-function closeLetterModal() {
-  letterModal.classList.remove('is-open');
-  letterModal.setAttribute('aria-hidden', 'true');
+function openLetterModal() {
+  if (letterModal.classList.contains('is-open') && !letterClosingInProgress) return;
+  if (letterTimeline) {
+    letterTimeline.kill();
+    letterTimeline = null;
+  }
+
+  letterClosingInProgress = false;
+  letterScroll.scrollTop = 0;
+  audioManager.triggerLetterChord();
+
+  letterModal.classList.add('is-open');
+  letterModal.setAttribute('aria-hidden', 'false');
+  letterScene.open();
+
+  const innerItems = getLetterRevealTargets();
+  gsap.set(letterBackdrop, { opacity: 0 });
+  gsap.set(letterCard, { rotateX: -20, scale: 0.86, y: 28, opacity: 0 });
+  gsap.set(letterShimmer, { xPercent: -120, opacity: 0 });
+  gsap.set(innerItems, { opacity: 0, y: 12 });
+
+  letterTimeline = gsap.timeline({
+    onComplete: () => {
+      letterTimeline = null;
+    }
+  });
+
+  letterTimeline.to(letterBackdrop, {
+    opacity: 1,
+    duration: 0.42,
+    ease: 'power2.out'
+  }, 0);
+
+  letterTimeline.to(letterCard, {
+    rotateX: 0,
+    scale: 1,
+    y: 0,
+    opacity: 1,
+    duration: 0.78,
+    ease: 'back.out(1.18)'
+  }, 0.04);
+
+  letterTimeline.fromTo(
+    letterShimmer,
+    { xPercent: -120, opacity: 0 },
+    { xPercent: 140, opacity: 0.9, duration: 0.92, ease: 'power2.inOut' },
+    0.22
+  );
+  letterTimeline.to(letterShimmer, { opacity: 0, duration: 0.25 }, 0.92);
+
+  letterTimeline.to(innerItems, {
+    opacity: 1,
+    y: 0,
+    duration: 0.56,
+    stagger: 0.065,
+    ease: 'power2.out'
+  }, 0.18);
+}
+
+function closeLetterModal(immediate = false) {
+  if (letterTimeline) {
+    letterTimeline.kill();
+    letterTimeline = null;
+  }
+
+  const innerItems = getLetterRevealTargets();
+
+  if (immediate) {
+    letterClosingInProgress = false;
+    letterModal.classList.remove('is-open');
+    letterModal.setAttribute('aria-hidden', 'true');
+    letterScene.stop();
+    gsap.set([letterBackdrop, letterCard, letterShimmer, ...innerItems], {
+      clearProps: 'opacity,transform'
+    });
+    return;
+  }
+
+  if (!letterModal.classList.contains('is-open') || letterClosingInProgress) return;
+  letterClosingInProgress = true;
+  audioManager.triggerLetterCloseChime();
+  letterScene.startClose();
+
+  letterTimeline = gsap.timeline({
+    onComplete: () => {
+      letterClosingInProgress = false;
+      letterTimeline = null;
+      letterModal.classList.remove('is-open');
+      letterModal.setAttribute('aria-hidden', 'true');
+      letterScene.stop();
+      gsap.set([letterBackdrop, letterCard, letterShimmer, ...innerItems], {
+        clearProps: 'opacity,transform'
+      });
+    }
+  });
+
+  letterTimeline.to(letterCard, {
+    rotateX: 14,
+    scale: 0.9,
+    y: 20,
+    opacity: 0,
+    duration: 0.46,
+    ease: 'power2.in'
+  }, 0);
+
+  letterTimeline.to(letterBackdrop, {
+    opacity: 0,
+    duration: 0.48,
+    ease: 'power2.in'
+  }, 0.04);
 }
 
 // Eventos de interfaz
@@ -657,12 +791,12 @@ btnAudio.addEventListener('click', () => {
   updateAudioIcon();
 });
 btnLetter.addEventListener('click', openLetterModal);
-btnCloseLetter.addEventListener('click', closeLetterModal);
-letterBackdrop.addEventListener('click', closeLetterModal);
+btnCloseLetter.addEventListener('click', () => closeLetterModal(false));
+letterBackdrop.addEventListener('click', () => closeLetterModal(false));
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && letterModal.classList.contains('is-open')) {
-    closeLetterModal();
+    closeLetterModal(false);
   }
 });
 
