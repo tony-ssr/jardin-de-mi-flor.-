@@ -1,0 +1,7 @@
+rembg[cpu]
+onnxruntime
+mediapipe
+opencv-python-headless
+numpy
+scipy
+pillow
